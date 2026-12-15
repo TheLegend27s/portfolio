@@ -260,7 +260,7 @@ p { margin: 0 0 1em; }
 .spec .btn { margin: 12px 14px 14px; }
 @media (max-width: 900px) {
   .proj-body { grid-template-columns: minmax(0, 1fr); }
-  .spec { position: static; order: -1; }
+  .spec { position: static; order: -1; margin-bottom: 20px; }
 }
 
 .prose { max-width: var(--measure); }
