@@ -1,7 +1,7 @@
 ---
 title: "Intake flow CFD and ECU calibration on a VQ37VHR V6"
 order: 3
-context: "Independent project, 2024–2026"
+context: "Independent project, 2023–2026"
 summary: "Built CFD models of the short-ram and cold-air intakes on my own car, ran domain and mesh studies, checked the loss against a hand calculation, and paired the hardware with an ECU calibration validated on a chassis dyno."
 result: "Short-ram intake loses 48.5 Pa of total pressure (K ≈ 0.19) at 0.080 kg/s per bank; the calibrated car gained 12.1 whp on the dyno."
 hero: /images/intake-bay-cai.jpg
@@ -9,7 +9,7 @@ heroAlt: "Engine bay of a VQ37VHR V6 with twin polished aluminium cold-air intak
 heroCaption: "The dual cold-air intake installed on the VQ37VHR. Each bank has its own 63.5 mm tube, filter and mass-airflow sensor."
 tools: [ANSYS Fluent, ANSYS Workbench and DesignModeler, SolidWorks, Excel, ECUTek, Dynojet chassis dyno]
 role: "Sole engineer: CAD, CFD, data reduction, installation, calibration and testing"
-date: "2024 – 2026"
+date: "Dyno and calibration 2023–2024; CFD 2026"
 placeholders: true
 specs:
   - { label: "Mass flow per bank", value: "0.080 kg/s" }
@@ -118,7 +118,7 @@ Even the larger loss is tiny next to atmospheric pressure. On the dyno day, ambi
 
 ## Calibration and dyno validation
 
-Changing the intake moves the mass-airflow sensor's calibration and the engine's breathing, so the hardware was paired with an ECU calibration in ECUTek: MAF scaling, fuel and ignition maps, and throttle response. The result was validated on a Dynojet chassis dyno in one session, with every run corrected to standard conditions.
+The car's intake, header and exhaust changes alter how the engine breathes and how the mass-airflow sensors read, so the hardware was paired with an ECU calibration in ECUTek: MAF scaling, fuel and ignition maps, throttle response and rev limit. The result was validated on a Dynojet chassis dyno in one session, with every run corrected to standard conditions.
 
 <Figure src="/images/ecu-maps.jpg" alt="ECUTek calibration software showing ignition timing tables and a 3D map surface" num={6}>
   Ignition timing maps in ECUTek. Tables were adjusted to match the new airflow, then checked on the dyno.

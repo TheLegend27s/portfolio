@@ -8,9 +8,7 @@ When a project page has no placeholders left, also delete `placeholders: true` (
 
 ## Before you share the link with anyone
 
-- [ ] **Experience: City of Edmonton and Ledcor** (`src/pages/index.astro`, the `experience` list).
-      Role titles and bullet points are guesses based on "capital project coordination" from your old Wix site.
-      Replace them with your real titles and achievements, then set `ph: false` for each entry.
+- [x] **Experience: City of Edmonton, Ledcor and DRDC** now use your LinkedIn titles and bullets (lightly tightened). Check the wording.
 - [ ] **Résumé**: put the PDF at `public/Marcus-Woo-Resume.pdf` and set `resumeUrl: '/Marcus-Woo-Resume.pdf'` in `src/site.config.ts`.
       Until then the button says "Request résumé" and opens an email.
 - [ ] **Gauge-array page** (`src/content/projects/gauge-array.mdx`): every number is a placeholder (see below).
@@ -43,7 +41,7 @@ Short-ram (SRI) domain and mesh results are **real**, from `intakeCFD.xlsx` in y
 - [ ] "What the numbers mean": 83 Pa, 0.09 %, 9 °C, 2.9 %, "thirty to one". These depend on the CAI loss and logged IAT.
 - [ ] Dyno: the numbers (270.86 → 282.91 whp, 234.63 → 244.03 lb-ft, 22 June 2024, STD 1.10) are read from your dyno sheet.
       **Assumption:** run 1 was the baseline and run 5 the final calibrated pull. Confirm what changed between the runs.
-- [ ] "Sole engineer" role line and "2024 – 2026" dates: confirm.
+- [ ] Dates now follow LinkedIn: ECU/dyno May 2023 – Aug 2024, intake CFD from Apr 2026. "Sole engineer" role line: confirm.
 
 ## Sunroof CFD, `sunroof-cfd.mdx`
 

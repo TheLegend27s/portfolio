@@ -9,33 +9,37 @@ const experience = [
   {
     when: 'Sept 2026 – Apr 2027',
     org: 'Defence Research and Development Canada (DRDC)',
-    role: 'Blast Simulations and Structural Response Research Engineer, co-op',
+    role: 'Research Assistant, co-op (blast simulation and structural response)',
     points: [
-      'Built CFD-to-FEA workflows that carry simulated blast pressure loading into LS-DYNA structural models.',
-      'Wrote MATLAB pressure-mapping tools and Python API scripts that automate model setup, runs and post-processing.',
-      'Verified blast models against reference cases and documented the process in a technical report.',
+      'Developed and validated workflows that transfer time-dependent blast pressures from external CFD software into LS-DYNA for structural-response analysis.',
+      'Built MATLAB pressure-mapping tools for planar, curved and complex 3D structures, with automated generation of LS-DYNA keyword loads; automated input generation and data processing in Python.',
+      'Ran verification and sensitivity studies on mesh resolution, solver settings, initiation method, pressure and impulse.',
+      'Evaluated structural deformation, stress, damage and overall response under blast loading, and documented assumptions, validation results and recommendations.',
     ],
     ph: false,
   },
   {
     when: 'Sept 2024 – Apr 2025',
     org: 'City of Edmonton',
-    role: 'Engineering co-op, capital projects',
+    role: 'Engineering Student Coordinator, co-op',
     points: [
-      'Supported capital project delivery: scope tracking, contractor and consultant coordination, and technical documentation.',
-      'Reviewed drawings and specifications and kept project schedules and cost records current.',
+      'Coordinated technical, financial and closeout work on municipal capital projects under several contract types: contractor communication, schedule tracking, cost control, deficiency reviews and documentation.',
+      'Downtown District Energy Project: worked with EPCOR, consultants and contractors through progress meetings, RFIs, change-order tracking, handover planning and schedule and budget monitoring.',
+      'EPS Headquarters Rehabilitation: reviewed estimates, change-order pricing, invoices and financial reports for payment verification, cost control and closeout.',
+      'Rogers Place Roof Remediation: coordinated start-up and execution under a time-and-materials contract, with weekly site reviews, actual-cost tracking and Trimble schedule and cost updates.',
     ],
-    ph: true,
+    ph: false,
   },
   {
     when: 'Sept 2023 – Aug 2024',
-    org: 'Ledcor Technical Services',
-    role: 'Engineering co-op',
+    org: 'Ledcor',
+    role: 'Engineering Services Coordinator, co-op',
     points: [
-      'Supported field and office engineering on industrial projects, including document control, quantity take-offs and quality records.',
-      'Worked with site teams to close out technical deliverables on schedule.',
+      'Reviewed fibre-optic (FTTx) design drawings in AutoCAD, ArcGIS and Bluebeam Revu for technical accuracy, constructability and compliance with NESC standards.',
+      'Coordinated drawing reviews and resolved design, documentation and compliance issues with internal teams and external stakeholders.',
+      'Delivered monthly project updates on progress, risks, drawing issues and design changes.',
     ],
-    ph: true,
+    ph: false,
   },
 ];
 
@@ -60,6 +64,14 @@ const skills = [
   { h: 'Simulation', p: 'ANSYS Fluent and Workbench, CFD-Post, LS-DYNA, SolidWorks Simulation. Mesh and domain independence, Richardson extrapolation, y+ and mesh-quality checks.' },
   { h: 'Design', p: 'SolidWorks (parts, assemblies, drawings, GD&T and ISO fits), AGMA gear and shaft design, bearing selection, design for manufacture with COTS parts.' },
   { h: 'Code and data', p: 'Python (simulation APIs, automation, post-processing), MATLAB and Simulink, SMath, Excel. Uncertainty analysis and experimental data reduction.' },
+  { h: 'Project delivery', p: 'AutoCAD, Bluebeam Revu, ArcGIS, Trimble. RFIs, change orders, cost tracking and contractor coordination on capital projects.' },
+];
+
+const certs = [
+  { name: 'Certified SOLIDWORKS Professional (CSWP)', by: 'Dassault Systèmes', when: 'Nov 2026' },
+  { name: 'Python Essentials 1 and 2', by: 'Cisco Networking Academy', when: 'Nov 2026' },
+  { name: 'Certified SOLIDWORKS Associate (CSWA), Mechanical Design', by: 'Dassault Systèmes', when: 'Nov 2022' },
+  { name: 'Adult and Pediatric First Aid / CPR / AED', by: 'Canadian Red Cross', when: 'Sept 2026' },
 ];
 ---
 <Base>
@@ -75,7 +87,7 @@ const skills = [
             : <a class="btn" href={`mailto:${site.email}?subject=R%C3%A9sum%C3%A9%20request`}>Request résumé</a>}
           <a class="btn" href={site.linkedin}>LinkedIn</a>
         </div>
-        <p class="tb-now"><span class="tb-k">Now</span>Blast simulation and structural response co-op at Defence Research and Development Canada, building CFD-to-FEA workflows in LS-DYNA.</p>
+        <p class="tb-now"><span class="tb-k">Now</span>Research Assistant at Defence Research and Development Canada, building CFD-to-FEA workflows that load LS-DYNA models with simulated blast pressures.</p>
       </div>
       <div class="tb-side">
         <div class="tb-photo"><img src="/images/headshot.jpg" alt="Portrait of Marcus Woo" width="509" height="567" /></div>
@@ -160,6 +172,17 @@ const skills = [
           <div class="skill-group"><h3>{s.h}</h3><p>{s.p}</p></div>
         ))}
       </div>
+    </section>
+
+    <section class="section" id="certifications" aria-labelledby="cert-h">
+      <div class="section-head">
+        <h2 id="cert-h">Certifications</h2>
+      </div>
+      <ul class="certs">
+        {certs.map((c) => (
+          <li><span class="cert-name">{c.name}</span><span class="cert-meta">{c.by}, {c.when}</span></li>
+        ))}
+      </ul>
     </section>
   </div>
 </Base>
