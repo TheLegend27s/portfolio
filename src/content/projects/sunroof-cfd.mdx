@@ -1,0 +1,123 @@
+---
+title: "Aerodynamic penalty of a popped-up sunroof"
+order: 1
+context: "MEC E 539 Computational Fluid Dynamics, Winter 2026"
+summary: "Steady 3D RANS study of an open sunroof modelled as an inclined plate, with domain and mesh independence, Richardson extrapolation and validation against experimental flat-plate data."
+result: "Normal-force coefficient of 1.004 against 1.0 from experiment, on a mesh converged to 0.39 % in drag."
+hero: /images/sunroof-hero.jpg
+heroAlt: "Velocity streamlines coloured by speed wrapping around an inclined plate and forming a 3D wake"
+heroCaption: "Velocity streamlines over the inclined-plate sunroof model. Flow wraps around the plate edges and rolls into a three-dimensional wake."
+tools: [ANSYS Fluent, ANSYS Workbench, CFD-Post, Excel]
+team: "Marcus Woo, CJ Martinez, Quinn Tennant"
+role: "Simulation setup, domain and mesh studies, verification and report author"
+date: "April 2026"
+report: /reports/Woo_Sunroof_CFD_Report.pdf
+reportLabel: "Read the paper (PDF, 4 pages)"
+specs:
+  - { label: "Drag coefficient at Re = 10,000", value: "C<sub>D</sub> = 0.470" }
+  - { label: "Lift coefficient at Re = 10,000", value: "C<sub>L</sub> = −0.887" }
+  - { label: "Normal force vs experiment", value: "1.004 vs ≈ 1.0" }
+  - { label: "Mesh 2 to Mesh 3 change", value: "0.39 % drag, 0.21 % lift" }
+  - { label: "Richardson extrapolated drag", value: "C<sub>D,ex</sub> = 0.510 (p = 3.60)" }
+  - { label: "Added fuel use, full-size sunroof", value: "0.202 L/100 km" }
+---
+import Chart from '../../components/Chart.astro';
+import Figure from '../../components/Figure.astro';
+
+## The question
+
+An open sunroof breaks a smooth roofline. The flow separates off the raised panel, a low-pressure wake forms behind it, and the car pays for that in drag. The goal was to put a number on that penalty with CFD and to show the number could be trusted: independent of the domain and mesh, and consistent with experimental data.
+
+Modelling a whole vehicle was out of scope for the compute budget, so the sunroof was reduced to a **3D inclined plate** (0.1 m chord, 0.25 m span, 10 mm thick, 20° to the roof) sitting on a no-slip floor that stands in for the roof surface. That keeps the physics that drive the penalty: stagnation on the windward face, leading-edge separation, edge vortices and the 3D wake.
+
+## Method
+
+Steady, incompressible, fully turbulent flow of air at 300 K was solved with the Reynolds-averaged Navier–Stokes equations at two Reynolds numbers, 10,000 and 5,000 (inlet velocities of 1.57 and 0.785 m/s):
+
+$$
+\frac{\partial \bar u_i}{\partial x_i} = 0, \qquad
+\rho\,\bar u_j \frac{\partial \bar u_i}{\partial x_j} = -\frac{\partial \bar P}{\partial x_i} + \frac{\partial}{\partial x_j}\left[2\mu \bar S_{ij} - \rho\,\overline{u_i' u_j'}\right]
+$$
+
+The **SST k–ω** model closes the Reynolds stresses. It behaves like k–ω near the wall and k–ε in the free stream, which suits a flow that is dominated by adverse pressure gradients and separation. The solver was pressure-based and coupled, with second-order discretisation and hybrid initialisation. A run was accepted only when residuals were below $10^{-4}$ **and** the drag and lift monitors had flattened.
+
+<Figure src="/images/sunroof-domain.jpg" alt="Box-shaped computational domain with velocity inlet, pressure outlet, symmetry top and sides, and no-slip floor around the inclined plate" num={1}>
+  Domain 3 and its boundary conditions: velocity inlet 5L upstream, pressure outlet 15L downstream, symmetry top and sides, no-slip floor and plate. L is the 0.1 m chord.
+</Figure>
+
+## Verification
+
+### Domain independence
+
+The domain was grown in 1.25× steps from a 5L × 10L × 5L × 3L base. Wake length settled almost immediately, but the force coefficients kept falling as blockage dropped. Domain 3 was chosen as the compromise: blockage ratio 3.23 %, wake fully captured, about 15 minutes per run. The remaining domain sensitivity is reported, not hidden.
+
+<Chart
+  title="Drag coefficient and lift magnitude against domain size for six domains"
+  x={['1.0×', '1.25×', '1.5×', '1.75×', '2.0×', '2.25×']}
+  series={[
+    { name: 'Drag coefficient', values: [0.528, 0.486, 0.466, 0.449, 0.437, 0.431] },
+    { name: 'Lift magnitude ÷ 2', values: [0.4795, 0.451, 0.4365, 0.423, 0.414, 0.4075], color: 2, dashed: true },
+  ]}
+  xLabel="Domain size relative to Domain 1" yLabel="Coefficient" highlight={2} highlightLabel="Domain 3 selected"
+  showValues={false} num={2}>
+  Domain sensitivity at Re = 10,000. Recirculation length stayed between 0.259 and 0.261 m across all six domains while drag fell from 0.528 to 0.431. Lift is halved to share the axis.
+</Chart>
+
+### Mesh independence and Richardson extrapolation
+
+Three body-fitted meshes, each roughly twice as fine as the last, were run at Re = 5,000.
+
+<p class="tcap">Table 1. Mesh refinement at Re = 5,000</p>
+
+| Mesh | Cells | C<sub>D</sub> | Change | C<sub>L</sub> | Change |
+|---|---|---|---|---|---|
+| 1 | 84,111 | 0.527 | | −0.958 | |
+| 2 | 549,525 | 0.512 | 2.85 % | −0.970 | 1.25 % |
+| 3 | 3,590,228 | 0.510 | 0.39 % | −0.972 | 0.21 % |
+
+<Chart
+  title="Drag coefficient against cell count on a log scale, approaching the Richardson extrapolated value"
+  x={[84111, 549525, 3590228]} logX
+  series={[{ name: 'Drag coefficient', values: [0.527, 0.512, 0.510] }]}
+  refLines={[{ y: 0.510, label: 'Richardson extrapolated value, 0.510' }]}
+  yMin={0.505} yMax={0.530}
+  xLabel="Cell count (log scale)" yLabel="Drag coefficient" showValues decimals={3} num={3}>
+  Drag converges onto the extrapolated value. Relative error fell from 3.30 % on Mesh 1 to 0.27 % on Mesh 2 and 0.02 % on Mesh 3. The observed order, p = 3.60, is above the nominal second order, which suggests the coarse mesh is not yet fully asymptotic.
+</Chart>
+
+Mesh quality was strong on average: mean skewness 0.087 and mean orthogonal quality 0.964. A handful of poor cells sat at refinement transitions near the plate. Wall y+ ranged from 0.03 to 12.9 (mean 6.6), so parts of the plate fell outside the viscous sublayer. Because pressure drag dominates this flow, that mostly affects the shear prediction, and it is flagged as a limitation.
+
+<Figure src="/images/sunroof-mesh.jpg" alt="Side view of the hexahedral mesh with dense local refinement around the inclined plate and wake" num={4}>
+  Local refinement over the plate and downstream wake; the far field stays coarse to keep cost down.
+</Figure>
+
+## Results
+
+<p class="tcap">Table 2. Converged coefficients, Domain 3, Mesh 2</p>
+
+| Re | C<sub>D</sub> | C<sub>L</sub> | C<sub>N</sub> |
+|---|---|---|---|
+| 10,000 | 0.470 | −0.887 | 1.004 |
+| 5,000 | 0.449 | −0.868 | 0.977 |
+
+<Figure src="/images/sunroof-pressure.jpg" src2="/images/sunroof-velocity.jpg" alt="Static pressure contour showing high pressure on the windward face and low pressure behind the plate" alt2="Velocity contour showing a slow recirculating region behind the plate" num={5}>
+  Static pressure (left) and velocity magnitude (right) at Re = 10,000. Stagnation on the windward face and a sustained low-pressure recirculation zone behind the plate produce the drag.
+</Figure>
+
+The two Reynolds numbers give the same wake topology. The wake is about 0.257 m long in both, so its size is set by the plate geometry, not viscosity. Lower Re brings lower inflow momentum and slightly smaller coefficients. Negative lift comes from flow accelerating over the upper surface and holding a suction region there.
+
+<Figure src="/images/sunroof-vorticity.jpg" alt="Vorticity contour showing shear layers shed from the plate edges" num={6}>
+  Vorticity at Re = 5,000. Shear layers leave the leading and trailing edges and bound the recirculation zone.
+</Figure>
+
+## Validation and what it means for a car
+
+The normal-force coefficients, 1.004 and 0.977, match the value of about 1.0 measured for inclined flat plates by Fage and Johansen (1927). The drag coefficients sit near the 0.285–0.465 range reported for CFD sunroof studies on an Ahmed body.
+
+Scaled to a full-size 0.4 m² sunroof, the extra drag costs about **0.202 L/100 km**, roughly $1.62 per fill-up.
+
+## Limits and next steps
+
+- The reduced-order plate ignores the boundary layer that the real roof feeds into the sunroof.
+- Steady RANS does not capture vortex shedding that may be present at Re = 10,000.
+- Peak y+ of 12.9 misses the target of y+ < 3. The next mesh should tighten the first-layer height and clean up the transition cells.

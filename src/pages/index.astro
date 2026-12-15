@@ -1,0 +1,165 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const experience = [
+  {
+    when: 'Sept 2026 – Apr 2027',
+    org: 'Defence Research and Development Canada (DRDC)',
+    role: 'Blast Simulations and Structural Response Research Engineer, co-op',
+    points: [
+      'Built CFD-to-FEA workflows that carry simulated blast pressure loading into LS-DYNA structural models.',
+      'Wrote MATLAB pressure-mapping tools and Python API scripts that automate model setup, runs and post-processing.',
+      'Verified blast models against reference cases and documented the process in a technical report.',
+    ],
+    ph: false,
+  },
+  {
+    when: 'Sept 2024 – Apr 2025',
+    org: 'City of Edmonton',
+    role: 'Engineering co-op, capital projects',
+    points: [
+      'Supported capital project delivery: scope tracking, contractor and consultant coordination, and technical documentation.',
+      'Reviewed drawings and specifications and kept project schedules and cost records current.',
+    ],
+    ph: true,
+  },
+  {
+    when: 'Sept 2023 – Aug 2024',
+    org: 'Ledcor Technical Services',
+    role: 'Engineering co-op',
+    points: [
+      'Supported field and office engineering on industrial projects, including document control, quantity take-offs and quality records.',
+      'Worked with site teams to close out technical deliverables on schedule.',
+    ],
+    ph: true,
+  },
+];
+
+const labs = [
+  {
+    title: 'Centrifugal pump performance testing',
+    context: 'MEC E 403, Spring 2026',
+    img: '/images/lab-pump-rig.jpg',
+    alt: 'Pump test rig with two centrifugal pumps, valves, pressure transducers, dynamometers and a weigh-scale collection tank',
+    text: 'Measured head, discharge and efficiency at 1800, 2700 and 3600 rpm and in series and parallel. Shut-off head at 3600 rpm was 21.90 m against a 21.13 m rule-of-thumb estimate and a 42.25 m ideal Euler value; dimensionless curves partly collapsed, supporting the affinity laws.',
+  },
+  {
+    title: 'Free and forced vibration of a spring–mass system',
+    context: 'MEC E 403, Summer 2026',
+    img: '/images/lab-vib-rig.jpg',
+    alt: 'Air-track vibration rig with carts, springs, motor-driven exciter and pulley measurement system',
+    text: 'Identified spring stiffness of 14.535 ± 0.198 N/m (R² = 0.9991), matched measured natural frequencies to the SDOF model within 3.6–5.7 %, and extracted an average damping ratio of 0.021 by logarithmic decrement. Quantified the added inertia of the pulley measurement system.',
+  },
+];
+
+const skills = [
+  { h: 'Simulation', p: 'ANSYS Fluent and Workbench, CFD-Post, LS-DYNA, SolidWorks Simulation. Mesh and domain independence, Richardson extrapolation, y+ and mesh-quality checks.' },
+  { h: 'Design', p: 'SolidWorks (parts, assemblies, drawings, GD&T and ISO fits), AGMA gear and shaft design, bearing selection, design for manufacture with COTS parts.' },
+  { h: 'Code and data', p: 'Python (simulation APIs, automation, post-processing), MATLAB and Simulink, SMath, Excel. Uncertainty analysis and experimental data reduction.' },
+];
+---
+<Base>
+  <div class="wrap">
+    <section class="titleblock" aria-label="Introduction">
+      <div class="tb-main">
+        <h1 class="tb-name">Marcus<br />Woo</h1>
+        <p class="tb-lede">{site.positioning}</p>
+        <div class="tb-actions">
+          <a class="btn primary" href="#projects">See projects</a>
+          {site.resumeUrl
+            ? <a class="btn" href={site.resumeUrl}>Download résumé (PDF)</a>
+            : <a class="btn" href={`mailto:${site.email}?subject=R%C3%A9sum%C3%A9%20request`}>Request résumé</a>}
+          <a class="btn" href={site.linkedin}>LinkedIn</a>
+        </div>
+        <p class="tb-now"><span class="tb-k">Now</span>Blast simulation and structural response co-op at Defence Research and Development Canada, building CFD-to-FEA workflows in LS-DYNA.</p>
+      </div>
+      <div class="tb-side">
+        <div class="tb-photo"><img src="/images/headshot.jpg" alt="Portrait of Marcus Woo" width="509" height="567" /></div>
+        <div class="tb-cells">
+          <div class="tb-cell"><span class="tb-k">Discipline</span><span class="tb-v">Mechanical engineering</span></div>
+          <div class="tb-cell"><span class="tb-k">Focus</span><span class="tb-v">CFD, FEA, automation</span></div>
+          <div class="tb-cell"><span class="tb-k">School</span><span class="tb-v">{site.school}</span></div>
+          <div class="tb-cell"><span class="tb-k">Graduating</span><span class="tb-v">{site.graduation}, GPA {site.gpa}</span></div>
+          <div class="tb-cell wide"><span class="tb-k">Availability</span><span class="tb-v">{site.availability}</span></div>
+          <div class="tb-cell wide"><span class="tb-k">Contact</span><span class="tb-v"><a href={`mailto:${site.email}`}>{site.email}</a></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-h">
+      <div class="section-head">
+        <h2 id="projects-h">Projects</h2>
+        <p>{projects.length} projects, each with its verification</p>
+      </div>
+      <ul class="register">
+        {projects.map((p) => (
+          <li class="reg-row">
+            <a class="reg-link" href={`/projects/${p.id}/`}>
+              <div class="reg-thumb"><img src={p.data.hero} alt="" loading="lazy" style={p.data.hero.endsWith('.svg') ? 'object-fit:contain' : undefined} /></div>
+              <div>
+                <div class="reg-meta">
+                  <span>{p.data.context}</span>
+                  {p.data.status === 'in-progress' && <span class="status">In progress</span>}
+                </div>
+                <h3 class="reg-title">{p.data.title}</h3>
+                <p class="reg-result">{p.data.result}{p.data.resultPlaceholder && <span class="ph" style="margin-left:6px">placeholder</span>}</p>
+                <p class="reg-summary">{p.data.summary}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section" id="experience" aria-labelledby="exp-h">
+      <div class="section-head">
+        <h2 id="exp-h">Experience</h2>
+        <p>24 months of co-op by graduation</p>
+      </div>
+      <ol class="timeline" reversed>
+        {experience.map((e) => (
+          <li class="tl-item">
+            <div class="tl-when">{e.when}</div>
+            <div>
+              <h3 class="tl-org">{e.org}</h3>
+              <p class="tl-role">{e.ph ? <span class="ph">{e.role}</span> : e.role}</p>
+              <ul>{e.points.map((pt) => <li>{e.ph ? <span class="ph-soft">{pt}</span> : pt}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="section" id="lab" aria-labelledby="lab-h">
+      <div class="section-head">
+        <h2 id="lab-h">Experimental work</h2>
+        <p>Lab testing and data reduction</p>
+      </div>
+      <div class="labs">
+        {labs.map((l) => (
+          <article class="lab">
+            <figure><img src={l.img} alt={l.alt} loading="lazy" /></figure>
+            <div class="reg-meta"><span>{l.context}</span></div>
+            <h3>{l.title}</h3>
+            <p>{l.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" id="skills" aria-labelledby="skills-h">
+      <div class="section-head">
+        <h2 id="skills-h">Tools and methods</h2>
+      </div>
+      <div class="skills">
+        {skills.map((s) => (
+          <div class="skill-group"><h3>{s.h}</h3><p>{s.p}</p></div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,73 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.config';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: projects[(i + 1) % projects.length] },
+  }));
+}
+const { entry, next } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+---
+<Base title={d.title} description={d.summary} image={d.hero}>
+  <div class="wrap">
+    <header class="proj-head">
+      <a class="crumb" href="/#projects">All projects</a>
+      <h1>{d.title}</h1>
+      <p class="proj-result">{d.result}{d.resultPlaceholder && <span class="ph" style="margin-left:6px">placeholder</span>}</p>
+      {d.status === 'in-progress' && <span class="status">In progress</span>}
+      {d.placeholders && (
+        <p class="ph-banner">
+          <b>Some figures on this page are placeholders.</b> Values marked <span class="ph">like this</span> and charts stamped
+          "Placeholder data" show the planned analysis, not measured or simulated results. They will be replaced as the work is finished.
+        </p>
+      )}
+    </header>
+
+    <figure class="proj-hero">
+      <img src={d.hero} alt={d.heroAlt} />
+      {d.heroCaption && <figcaption>{d.heroCaption}</figcaption>}
+    </figure>
+
+    <div class="proj-body">
+      <article class="prose">
+        <Content />
+        {d.placeholders && (
+          <p class="ph-note">* Placeholder value or chart. It illustrates the planned result format and will be replaced with final data.</p>
+        )}
+      </article>
+
+      <aside class="spec" aria-label="Key figures">
+        <h2>Key figures</h2>
+        <dl>
+          {d.specs.map((s) => (
+            <div class="spec-row">
+              <dt>{s.label}</dt>
+              <dd>{s.placeholder ? <span class="ph" set:html={s.value} /> : <Fragment set:html={s.value} />}</dd>
+            </div>
+          ))}
+        </dl>
+        {d.report && <a class="btn primary" href={d.report}>{d.reportLabel ?? 'Read the report (PDF)'}</a>}
+      </aside>
+    </div>
+
+    <section class="drawing-block" aria-label="Project details">
+      <div><span class="tb-k">Project</span><span class="tb-v">{d.title}</span></div>
+      <div><span class="tb-k">Context</span><span class="tb-v">{d.context}</span></div>
+      <div><span class="tb-k">Role</span><span class="tb-v">{d.role}</span></div>
+      <div><span class="tb-k">Date</span><span class="tb-v">{d.date}</span></div>
+      <div style="grid-column: 1 / -1; border-right:0; border-top:1px solid var(--rule)"><span class="tb-k">Tools</span><span class="tb-v">{d.tools.join(', ')}</span></div>
+      {d.team && <div style="grid-column: 1 / -1; border-right:0; border-top:1px solid var(--rule)"><span class="tb-k">Team</span><span class="tb-v">{d.team}</span></div>}
+    </section>
+
+    <nav class="next-proj" aria-label="More projects">
+      <a href="/#projects">Back to all projects</a>
+      <a href={`/projects/${next.id}/`}>Next project: {next.data.title}</a>
+    </nav>
+  </div>
+</Base>

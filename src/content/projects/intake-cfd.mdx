@@ -1,0 +1,149 @@
+---
+title: "Intake flow CFD and ECU calibration on a VQ37VHR V6"
+order: 3
+context: "Independent project, 2024–2026"
+summary: "Built CFD models of the short-ram and cold-air intakes on my own car, ran domain and mesh studies, checked the loss against a hand calculation, and paired the hardware with an ECU calibration validated on a chassis dyno."
+result: "Short-ram intake loses 48.5 Pa of total pressure (K ≈ 0.19) at 0.080 kg/s per bank; the calibrated car gained 12.1 whp on the dyno."
+hero: /images/intake-bay-cai.jpg
+heroAlt: "Engine bay of a VQ37VHR V6 with twin polished aluminium cold-air intake tubes routed to the throttle bodies"
+heroCaption: "The dual cold-air intake installed on the VQ37VHR. Each bank has its own 63.5 mm tube, filter and mass-airflow sensor."
+tools: [ANSYS Fluent, ANSYS Workbench and DesignModeler, SolidWorks, Excel, ECUTek, Dynojet chassis dyno]
+role: "Sole engineer: CAD, CFD, data reduction, installation, calibration and testing"
+date: "2024 – 2026"
+placeholders: true
+specs:
+  - { label: "Mass flow per bank", value: "0.080 kg/s" }
+  - { label: "Tube Reynolds number", value: "≈ 89,700" }
+  - { label: "Short-ram total pressure loss", value: "48.5 Pa" }
+  - { label: "Equivalent loss coefficient", value: "K ≈ 0.19" }
+  - { label: "Cold-air total pressure loss", value: "131 Pa", placeholder: true }
+  - { label: "Dyno, first to final pull", value: "+12.1 whp, +9.4 lb-ft" }
+---
+import Chart from '../../components/Chart.astro';
+import Figure from '../../components/Figure.astro';
+import Ph from '../../components/Ph.astro';
+
+export const mf = [0.04, 0.06, 0.08, 0.1, 0.12];
+export const scale = (dp) => mf.map((m) => +(dp * Math.pow(m / 0.08, 1.85)).toFixed(1));
+
+## The question
+
+Aftermarket intakes are sold on two competing claims. A **short-ram intake (SRI)** keeps the path short and simple but pulls warm air from the engine bay. A **cold-air intake (CAI)** reaches cooler air but needs a longer tube and more bends. Which effect wins depends on numbers that are rarely measured: how much pressure the extra length and bends actually cost, against how much density the cooler air gains.
+
+I set out to measure both on my own car's VQ37VHR, a V6 with one intake tube per bank, using CFD for the pressure loss and logged data for the temperature.
+
+<Figure src="/images/intake-cad-sri.jpg" src2="/images/intake-cad-cai.jpg" alt="CAD of the short-ram intake: a single 90-degree bend with inlet and outlet measurement planes" alt2="CAD of the cold-air intake: a longer tube with an S-bend and an end bend" num={1}>
+  Flow geometries. Short-ram (left): one 90° bend, with yellow measurement planes set inside the inlet and outlet extensions. Cold-air (right): longer routing with an S-bend and an end bend.
+</Figure>
+
+## Setup
+
+Each tube is 63.5 mm (2.5 in) in diameter. Air enters at 20.63 m/s, which gives **0.080 kg/s per bank** and a Reynolds number of about 89,700, so the flow is fully turbulent. That operating point corresponds to roughly <Ph>4,700 rpm at wide-open throttle</Ph> for this engine.
+
+The models are steady and incompressible, with SST k–ω turbulence, a velocity inlet at 5 % turbulence intensity, and a zero-gauge pressure outlet. Ten inflation layers resolve the wall. Short straight extensions are added before and after the intake so the boundary conditions don't sit on the region being measured, and the pressure loss is taken between **internal measurement planes**, not at the domain boundaries:
+
+$$
+\Delta p_t = \bar p_{t,\text{in}} - \bar p_{t,\text{out}}, \qquad K = \frac{\Delta p_t}{\tfrac12 \rho V^2}
+$$
+
+where $\bar p_t$ is the mass-weighted average total pressure on each plane.
+
+## Verification
+
+### Domain independence
+
+The extensions were doubled twice. Total pressure loss moved by 0.48 % and then 0.04 %, both well inside the 2 % acceptance limit. Domain 2 was kept because the second change was ten times smaller than the first, at a fraction of Domain 3's cell count.
+
+<p class="tcap">Table 1. Short-ram domain study (mesh M1)</p>
+
+| Domain | Extensions (in / out) | Elements | Δp<sub>t</sub> (Pa) | Change |
+|---|---|---|---|---|
+| D1 | 1D / 2D | 330,476 | 48.48 | |
+| D2 | 2D / 4D | 413,445 | 48.25 | 0.48 % |
+| D3 | 4D / 8D | 588,573 | 48.27 | 0.04 % |
+
+Mass imbalance was below 0.002 % in every run, and average orthogonal quality stayed near 0.84.
+
+### Mesh independence
+
+Three meshes were refined by a ratio of 1.5 in each direction, from 0.42 to 2.43 million elements.
+
+<Chart
+  title="Short-ram total pressure loss against element count for three meshes"
+  x={[415345, 1005452, 2432215]} logX
+  series={[{ name: 'Total pressure loss', values: [48.47, 49.08, 47.89] }]}
+  yMin={46} yMax={51}
+  xLabel="Elements (log scale)" yLabel="Total pressure loss (Pa)" showValues decimals={2} num={2}>
+  Mesh study on Domain 2. The result oscillates rather than converging monotonically, so Richardson extrapolation does not apply. The full spread is 1.19 Pa, about ±1.3 % of the mean, which is taken as the numerical uncertainty.
+</Chart>
+
+Because the convergence is oscillatory, I report the loss as **48.5 ± 0.6 Pa** rather than claiming an extrapolated exact value. The next step is a fourth, finer mesh to confirm the band closes.
+
+### Hand-calculation check
+
+Dynamic pressure at the inlet is $\tfrac12 \rho V^2 = 260.7$ Pa, so the CFD loss corresponds to an equivalent loss coefficient of **K = 0.186** for the whole short-ram path. That is in the range handbook data gives for a single smooth 90° bend plus a short run of straight pipe, which is exactly what this geometry is. The CFD and the textbook agree on the order of magnitude and on where the loss comes from.
+
+## Results
+
+<Figure src="/images/intake-cai-pressure.jpg" src2="/images/intake-cai-pressure-top.jpg" alt="Static pressure contour on the cold-air intake wall, isometric view" alt2="Static pressure contour on the cold-air intake wall, top view" num={3}>
+  Static pressure on the cold-air intake wall. Pressure rises on the outside of each bend and drops on the inside, where the flow accelerates around the turn. The bends account for most of the loss.
+</Figure>
+
+<Chart
+  type="bar"
+  title="Total and static pressure loss for the short-ram and cold-air intakes"
+  x={['Total pressure loss', 'Static pressure loss']}
+  series={[
+    { name: 'Short-ram (simulated)', values: [48.5, 63.6] },
+    { name: 'Cold-air', values: [131, 158], color: 2 },
+  ]}
+  xLabel="" yLabel="Pressure loss (Pa)" showValues decimals={1} placeholder num={4}>
+  Pressure loss at 0.080 kg/s per bank. Short-ram values are simulated. Cold-air values are placeholders until its domain and mesh studies are complete.
+</Chart>
+
+<Chart
+  title="Total pressure loss against mass flow per bank for both intakes"
+  x={mf}
+  series={[
+    { name: 'Short-ram', values: scale(48.5) },
+    { name: 'Cold-air', values: scale(131), color: 2 },
+  ]}
+  yMin={0} xLabel="Mass flow per bank (kg/s)" yLabel="Total pressure loss (Pa)" placeholder num={5}>
+  Loss across the rev range, scaled from the single simulated point with an assumed ṁ^1.85 turbulent dependence. A flow sweep in Fluent will replace this curve.
+</Chart>
+
+### What the numbers mean
+
+Even the larger loss is tiny next to atmospheric pressure. On the dyno day, ambient was 93.4 kPa (27.58 inHg in Edmonton), so the cold-air intake's extra <Ph>83 Pa</Ph> of restriction costs about <Ph>0.09 %</Ph> in charge density. Cooling the intake air by <Ph>9 °C</Ph> raises density by about <Ph>2.9 %</Ph>, since density scales with $1/T$. If those temperatures hold up in logged data, the cooler air wins by roughly <Ph>thirty to one</Ph>. **Temperature, not restriction, decides which intake is better.** That is why the next step is logged intake air temperature, not more CFD.
+
+## Calibration and dyno validation
+
+Changing the intake moves the mass-airflow sensor's calibration and the engine's breathing, so the hardware was paired with an ECU calibration in ECUTek: MAF scaling, fuel and ignition maps, and throttle response. The result was validated on a Dynojet chassis dyno in one session, with every run corrected to standard conditions.
+
+<Figure src="/images/ecu-maps.jpg" alt="ECUTek calibration software showing ignition timing tables and a 3D map surface" num={6}>
+  Ignition timing maps in ECUTek. Tables were adjusted to match the new airflow, then checked on the dyno.
+</Figure>
+
+<Chart
+  type="bar"
+  title="Peak wheel power and torque, first and final dyno pulls"
+  x={['Peak power (whp)', 'Peak torque (lb-ft)']}
+  series={[
+    { name: 'First pull (run 1)', values: [270.86, 234.63] },
+    { name: 'Final pull (run 5)', values: [282.91, 244.03], color: 2 },
+  ]}
+  yMin={0} yMax={300}
+  xLabel="" yLabel="Wheel output" showValues decimals={1} num={7}>
+  Dynojet results from 22 June 2024, corrected to standard conditions (STD 1.10). Peak power rose 12.1 whp (4.4 %) and peak torque 9.4 lb-ft (4.0 %) from the first to the final pull.
+</Chart>
+
+<Figure src="/images/dyno-sheet.jpg" alt="Dynojet power and torque curves against engine speed for the first and final runs" num={8}>
+  The original dyno sheet: power and torque curves for run 1 and run 5.
+</Figure>
+
+## Limits and next steps
+
+- Finish the cold-air intake's domain and mesh studies and replace the placeholder values above.
+- Run a mass-flow sweep in Fluent so the loss curve is simulated across the rev range, not scaled from one point.
+- Log intake air temperature, MAF and manifold pressure over repeated same-gear pulls with each intake. This is the measurement that actually settles the question.
+- The CFD models air at a single temperature, so heat soak in the engine bay only enters through the logged data.

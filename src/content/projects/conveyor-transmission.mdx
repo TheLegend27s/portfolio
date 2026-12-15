@@ -1,0 +1,107 @@
+---
+title: "Conveyor transmission for golf-cart transport"
+order: 4
+context: "MEC E 360 Mechanical Design, Fall 2025"
+summary: "Led a five-person team designing a 4:1 three-shaft, four-gear transmission for a 60 m conveyor, sized to AGMA and ISO standards from off-the-shelf parts and checked with FEA."
+result: "Every gear, shaft and bearing passes; the governing gear has a bending safety factor of 1.17 and FEA confirms a minimum shaft safety factor of 3.03."
+hero: /images/conveyor-hero.jpg
+heroAlt: "SolidWorks render of the transmission assembly with motor, three shafts and four spur gears"
+heroCaption: "Final assembly: a 1.5 hp AC motor driving three 28 mm shafts through two spur-gear stages."
+tools: [SolidWorks, SolidWorks Simulation, SMath Studio, Excel]
+team: "Marcus Woo (project manager), Vincent Chan, Rozagen Ditianquin, Kaleb Schmidt, Christine Lim"
+role: "Project manager; torque and speed analysis, gear sizing, shaft and bearing calculations, SMath automation"
+date: "December 2025"
+report: /reports/Conveyor_Transmission_Report.pdf
+reportLabel: "Read the report (PDF, 18 pages)"
+specs:
+  - { label: "Overall ratio", value: "4:1, two stages" }
+  - { label: "Design load", value: "350 kg cart, 1,550 kg belt total" }
+  - { label: "Output torque", value: "121.7 N·m at 0.4 m/s" }
+  - { label: "Governing gear safety factor", value: "1.17 bending, 1.31 contact" }
+  - { label: "Minimum FEA safety factor", value: "3.03 (output shaft)" }
+  - { label: "Bearing margin, worst case", value: "13.8 kN vs 13.5 kN required" }
+---
+import Chart from '../../components/Chart.astro';
+import Figure from '../../components/Figure.astro';
+
+## The brief
+
+A client needed a conveyor to carry golf carts 60 m from a loading area to a clubhouse front desk in under five minutes, every season from April to October, for at least five years. The transmission had to give at least a 4:1 reduction, use an electric motor, at least three shafts and four gears, and buy every gear and bearing off the shelf.
+
+As project manager I set the requirements, ran design reviews and split the work across five people. My technical share was the torque and speed analysis, gear sizing, the shaft and bearing calculations, and a set of **SMath scripts** that automated the AGMA gear checks, shaft sizing and bearing life so each design change could be re-checked in minutes.
+
+<Figure src="/images/conveyor-schematic.jpg" alt="Schematic of the drivetrain: motor, three shafts S1 to S3, gears G1 to G4 and bearings B1 to B6" num={1}>
+  Layout: motor into input shaft S1, first stage G1–G2, intermediate shaft S2, second stage G3–G4, output shaft S3. Six bearings, B1 to B6.
+</Figure>
+
+## Design process
+
+### Motor and layout
+
+A 1.5 hp base-mount AC motor running at up to 4,000 rpm (268.7 in-lb peak torque, 87.5 % efficient, TEFC) was chosen to give enough torque without overloading the drivetrain. An earlier brake motor was dropped because it delivered far more torque than the system needed. The new motor's metric shaft matches the 28 mm input shaft and sits coaxial with it, so no transverse load enters the gearbox.
+
+### Shafts
+
+All three shafts are 303 stainless steel, designed for infinite life at 90 % reliability under fully reversed bending with keyway stress concentrations. A diameter was accepted only if it passed fatigue and yield **and** all four AGMA deflection limits: twist under 3°/m, gear deflection under 0.127 mm, gear slope under 0.03°, and bearing slope under 0.004 rad.
+
+The minimum calculated diameters ranged from 15.9 to 22.6 mm, but at those sizes every shaft failed at least one deflection limit. A common 7/8 in diameter still failed on the intermediate and output shafts. **28 mm** passed every check on every shaft, and stock gears were available with that bore.
+
+<p class="tcap">Table 1. Shaft results at 28 mm</p>
+
+| Shaft | Fatigue SF | Yield SF | Max gear deflection | Twist (°/m) |
+|---|---|---|---|---|
+| Input | 5.54 | 6.11 | 0.004 mm | 0.37 |
+| Intermediate | 2.53 | 2.93 | 0.024 mm | 0.76 |
+| Output | 1.52 | 1.65 | 0.006 mm | 1.49 |
+
+### Gears
+
+The first iteration used 24/48-tooth McMaster-Carr gears with assumed AGMA quality values; Gears 1 and 3 failed in contact. Switching to KHK stock gears gave defined quality ratings. The final set uses hardened S45C steel with **30/60 and 35/70 teeth**, designed for 99 % reliability, moderate shock and 50 carts a day over five years.
+
+<Chart
+  type="bar"
+  title="Bending and contact safety factors for gears 1 to 4 against the minimum of 1"
+  x={['Gear 1 (30T)', 'Gear 2 (60T)', 'Gear 3 (35T)', 'Gear 4 (70T)']}
+  series={[
+    { name: 'Bending', values: [3.93, 1.81, 2.54, 1.17] },
+    { name: 'Contact', values: [4.06, 1.66, 3.50, 1.31], color: 2 },
+  ]}
+  refLines={[{ y: 1, label: 'Minimum SF = 1' }]}
+  yMin={0} yMax={4.5}
+  xLabel="" yLabel="AGMA safety factor" showValues decimals={2} num={2}>
+  AGMA safety factors for the final gear set. Gear 4, the large output gear, governs in both bending (1.17) and contact (1.31).
+</Chart>
+
+### Bearings
+
+Gear reaction forces gave the minimum dynamic load rating at each bearing location. Sealed deep-groove ball bearings were chosen: NTN 60/28 LLU at the five 28 mm seats (13.8 kN rating against a worst case of 13.5 kN) and an NTN 6809 LLU at the 45 mm shoulder (5.95 kN against 4.2 kN). LLU seals remove the need for relubrication and keep out dirt and water.
+
+## FEA validation
+
+Each shaft was isolated in SolidWorks Simulation with gear loads applied as remote loads at the pitch radius and bearing connectors as supports, at both continuous and peak motor torque.
+
+<Figure src="/images/conveyor-fea-vm.jpg" src2="/images/conveyor-fea-fos.jpg" alt="Von Mises stress plot on the output shaft under peak torque" alt2="Factor of safety plot on the output shaft under peak torque" num={3}>
+  Output shaft at peak torque: von Mises stress (left, peak 137.1 MPa) and factor of safety (right, minimum 3.03). Stress concentrates at the gear seat and keyway.
+</Figure>
+
+<p class="tcap">Table 2. FEA at peak torque</p>
+
+| Shaft | Max von Mises (MPa) | Min FOS | Hand-calc difference |
+|---|---|---|---|
+| Input | 35.0 | 11.86 | 13.9 % |
+| Intermediate | 72.8 | 5.70 | 18.4 % |
+| Output | 137.1 | 3.03 | 11.5 % |
+
+The FEA safety factors sit above the hand-calculated yield factors (6.11, 2.93 and 1.65), which is the expected direction: the hand calculations stack conservative assumptions such as point loads, full keyway stress concentration and peak torque throughout. Some simulated bearing reactions differed from the hand values, but every shaft still passed comfortably under the simulated loads.
+
+## Manufacturing
+
+Fits follow ISO 286-1: a G7/h6 sliding fit for keyed gears and a P7/h6 press fit for bearing inner races, giving a 28.000/27.987 mm shaft, a 28.028/28.007 mm gear bore and a 27.986/27.965 mm bearing bore. Keyways use standard normal-fit tolerances. The full SolidWorks drawing package covers every custom part.
+
+<Figure src="/images/conveyor-exploded.jpg" alt="Exploded view of the transmission showing motor, gears, shafts and bearings" num={4}>
+  Exploded assembly. Only the shafts and enclosure are custom; every gear and bearing is a catalogue part.
+</Figure>
+
+## What I would change
+
+Lock critical shaft lengths and component spacing earlier, and choose the motor first. Motor speed and torque drive the gear ratio, shaft sizes and bearings, and settling them late caused avoidable rework on drawings and models.

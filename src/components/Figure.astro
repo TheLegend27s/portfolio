@@ -1,0 +1,15 @@
+---
+interface Props { src: string; alt: string; src2?: string; alt2?: string; num?: number; contain?: boolean }
+const { src, alt, src2, alt2, num } = Astro.props;
+---
+<figure class="fig">
+  {src2 ? (
+    <div class="fig-frame fig-pair">
+      <img src={src} alt={alt} loading="lazy" decoding="async" />
+      <img src={src2} alt={alt2 ?? ''} loading="lazy" decoding="async" />
+    </div>
+  ) : (
+    <div class="fig-frame"><img src={src} alt={alt} loading="lazy" decoding="async" /></div>
+  )}
+  <figcaption>{num && <b>Fig. {num}.</b>} <slot /></figcaption>
+</figure>

@@ -1,0 +1,20 @@
+{
+  "name": "marcus-woo-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.6",
+    "@fontsource-variable/archivo": "^5.2.6",
+    "@fontsource-variable/source-serif-4": "^5.2.8",
+    "astro": "5.18.1",
+    "katex": "0.16.22",
+    "rehype-katex": "7.0.1",
+    "remark-math": "6.0.0"
+  }
+}

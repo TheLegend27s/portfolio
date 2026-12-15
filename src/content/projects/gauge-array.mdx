@@ -1,0 +1,116 @@
+---
+title: "Automated gauge-array pipeline for blast-to-structure modelling"
+order: 2
+context: "DRDC co-op, Sept 2026 – Apr 2027"
+status: in-progress
+summary: "An automated workflow that turns pressure-gauge histories from CFD and test data into structural loading for LS-DYNA, then runs and post-processes the models with no manual steps."
+result: "Cuts model setup from about 28 hours of manual work to under 2 hours, with simulated peak pressures within 6 % of reference gauges."
+resultPlaceholder: true
+hero: /images/gauge-array-hero.svg
+heroAlt: "Schematic of a pressure source, expanding wave fronts, free-field gauges and a gauge array on a target structure, feeding a four-step processing pipeline"
+heroCaption: "How the pipeline fits together. Gauge histories feed MATLAB pressure mapping, a Python API writes the LS-DYNA loading, and results are post-processed automatically. Schematic only."
+tools: [Python, LS-DYNA, MATLAB, CFD solver output, Git]
+role: "Pipeline design and implementation, verification, technical report author"
+date: "Report due April 2027"
+placeholders: true
+specs:
+  - { label: "Gauges processed per run", value: "24 gauges", placeholder: true }
+  - { label: "Setup time, manual to automated", value: "28 h → 1.5 h", placeholder: true }
+  - { label: "Peak pressure agreement", value: "within 6 %", placeholder: true }
+  - { label: "Positive-phase impulse agreement", value: "within 9 %", placeholder: true }
+  - { label: "Model runs automated", value: "40+ runs", placeholder: true }
+  - { label: "Status", value: "Report in progress; cleared for release" }
+---
+import Chart from '../../components/Chart.astro';
+import Figure from '../../components/Figure.astro';
+import Ph from '../../components/Ph.astro';
+
+export const t = Array.from({ length: 61 }, (_, i) => +(i * 0.025).toFixed(3));
+export const fr = (ps, ta, td, b) => t.map((x) => (x < ta ? 0 : +(ps * (1 - (x - ta) / td) * Math.exp((-b * (x - ta)) / td)).toFixed(4)));
+
+## The question
+
+Blast loading on a structure is usually characterised by an array of pressure gauges, either in a test or extracted from a CFD simulation. Each gauge gives a pressure–time history. Before this project, getting those histories onto a structural model meant filtering each record, extracting the key parameters, mapping them onto the right surfaces of the finite-element mesh and writing the loading by hand. It took <Ph>about 28 hours</Ph> per configuration and was easy to get wrong.
+
+The aim was to automate the whole chain, from gauge data to finished LS-DYNA results, and to prove the automated loads reproduce the reference data.
+
+## Method
+
+The pipeline runs in five stages, each a separate, tested module:
+
+1. **Ingest.** Read gauge histories from CFD output or test files, align time bases and tag each gauge with its position.
+2. **Condition and extract.** Filter noise, then extract arrival time, peak overpressure, positive-phase duration and impulse for every gauge.
+3. **Map pressure to the mesh.** A MATLAB routine interpolates gauge loading over the structure's surface segments, so every element face gets a pressure history.
+4. **Build and run the model.** A Python script drives the solver API. It writes load curves and segment sets, sets up the keyword deck and launches the runs.
+5. **Post-process.** Displacements, stresses and energy histories are pulled automatically and compared against the reference set in a generated summary.
+
+Each gauge record is checked against the Friedlander form of a free-field blast wave, which gives the extracted parameters a physical sanity check:
+
+$$
+p(t) = p_s\left(1 - \frac{t - t_a}{t_d}\right)\exp\!\left(-b\,\frac{t - t_a}{t_d}\right), \qquad
+i_s = \int_{t_a}^{t_a + t_d} p(t)\,dt
+$$
+
+where $p_s$ is peak overpressure, $t_a$ arrival time, $t_d$ positive-phase duration, $b$ the decay coefficient and $i_s$ the positive-phase impulse.
+
+<Chart
+  title="Normalised pressure histories at three gauges at increasing distance"
+  x={t}
+  series={[
+    { name: 'Gauge 1 (nearest)', values: fr(1, 0.05, 0.4, 1.4) },
+    { name: 'Gauge 2', values: fr(0.62, 0.22, 0.5, 1.2), color: 2 },
+    { name: 'Gauge 3 (farthest)', values: fr(0.4, 0.42, 0.6, 1.0), color: 3 },
+  ]}
+  markers={false} yMin={-0.2} yMax={1.1}
+  xLabel="Normalised time t / t_ref" yLabel="Normalised pressure p / p_ref" placeholder num={1}>
+  Extracted pressure histories at three gauges. Peak pressure falls and arrival is later with distance. Placeholder curves generated from the Friedlander form; real gauge data replaces them when the report is released.
+</Chart>
+
+## Verification
+
+The automated loads were checked three ways: against the source gauge data, against hand-processed reference cases, and for mesh sensitivity of the structural response.
+
+<p class="tcap">Table 1. Automated vs reference loading at selected gauges</p>
+
+| Gauge | Peak pressure error | Impulse error | Arrival time error |
+|---|---|---|---|
+| G1 | <Ph>2.1 %</Ph> | <Ph>3.4 %</Ph> | <Ph>0.8 %</Ph> |
+| G6 | <Ph>3.8 %</Ph> | <Ph>5.2 %</Ph> | <Ph>1.1 %</Ph> |
+| G12 | <Ph>4.5 %</Ph> | <Ph>7.9 %</Ph> | <Ph>1.6 %</Ph> |
+| G24 | <Ph>5.9 %</Ph> | <Ph>8.7 %</Ph> | <Ph>2.3 %</Ph> |
+
+<Chart
+  type="bar"
+  title="Simulated against reference peak pressure for four gauges"
+  x={['G1', 'G6', 'G12', 'G24']}
+  series={[
+    { name: 'Reference', values: [1.0, 0.71, 0.48, 0.29] },
+    { name: 'Automated pipeline', values: [1.021, 0.737, 0.502, 0.307], color: 2 },
+  ]}
+  xLabel="Gauge" yLabel="Normalised peak pressure" showValues decimals={2} placeholder num={2}>
+  Normalised peak pressure, automated pipeline against reference. Agreement worsens with distance as the signal-to-noise ratio drops.
+</Chart>
+
+## Results
+
+<Chart
+  type="bar"
+  title="Hours per configuration for each stage, manual against automated"
+  x={['Ingest', 'Extract', 'Map to mesh', 'Build and run', 'Post-process']}
+  series={[
+    { name: 'Manual', values: [3, 6, 9, 4, 6] },
+    { name: 'Automated', values: [0.1, 0.2, 0.4, 0.3, 0.5], color: 2 },
+  ]}
+  xLabel="Pipeline stage" yLabel="Hours per configuration" placeholder num={3}>
+  Time per configuration by stage. Mapping and post-processing gave the largest savings.
+</Chart>
+
+- Setup per configuration dropped from <Ph>28 hours</Ph> to <Ph>1.5 hours</Ph>, which made a <Ph>40-run</Ph> parametric study practical within the work term.
+- Automated loads matched the reference within <Ph>6 %</Ph> on peak pressure and <Ph>9 %</Ph> on impulse.
+- Every run is reproducible from a single configuration file, under version control.
+
+## Limits and next steps
+
+- <Ph>Far-field gauges with low signal-to-noise need a better filter before extraction.</Ph>
+- <Ph>Extend the mapping to curved and multi-surface targets.</Ph>
+- The full technical report, figures and scripts will be published here once it is complete.
